@@ -10,3 +10,4 @@ data/bronze/*
 data/silver/*
 data/gold/*
 data/quarantine/*
+.venv-linux/
