@@ -1,0 +1,14 @@
+
+services:
+  ecommerce-app:
+    build: .
+    image: ecommerce-data-pipeline:v1
+    container_name: ecommerce-app
+    environment:
+      DB_HOST: host.docker.internal
+      DB_PORT: "5433"
+      DB_NAME: ecommerce_db
+      DB_USER: ecommerce_user
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./data:/app/data
