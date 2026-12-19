@@ -25,10 +25,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate data pipeline
+      - name: Create output directories
         run: |
-          python src/validation/validate_orders.py
+          mkdir -p data/bronze data/silver data/gold data/quarantine
+
+      - name: Extract raw data
+        run: python src/extraction/extract_orders.py
+
+      - name: Clean data
+        run: python src/cleaning/clean_orders.py
+
+      - name: Transform data
+        run: python src/transformations/transform_orders.py
+
+      - name: Create Gold reports
+        run: python src/transformations/create_gold_reports.py
+
+      - name: Validate data pipeline
+        run: python src/validation/validate_orders.py
 
       - name: Build Docker image
-        run: |
-          docker build -t ecommerce-data-pipeline:ci .
+        run: docker build -t ecommerce-data-pipeline:ci .
