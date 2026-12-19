@@ -11,3 +11,5 @@ data/silver/*
 data/gold/*
 data/quarantine/*
 .venv-linux/
+
+!data/raw/orders.csv

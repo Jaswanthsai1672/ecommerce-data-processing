@@ -1,0 +1,12 @@
+﻿order_id,customer_id,product_id,quantity,price,order_date,city,status
+101,C001,P101,2,500,2026-12-01,Hyderabad,Delivered
+102,C002,P102,1,1200,2026-12-02,Bangalore,Delivered
+103,C003,P103,3,300,2026-12-03,Chennai,Cancelled
+104,C001,P104,1,800,2026-12-04,Hyderabad,Delivered
+105,C004,P101,2,500,2026-12-05,Mumbai,Pending
+106,C005,P105,1,1500,2026-12-06,Delhi,Delivered
+107,C002,P102,2,1200,2026-12-07,Bangalore,Delivered
+108,C006,P106,1,700,2026-12-08,Chennai,Pending
+101,C001,P101,2,500,2026-12-01,Hyderabad,Delivered
+109,,P107,1,600,2026-12-09,Hyderabad,Delivered
+110,C007,P108,2,-300,2026-12-10,Mumbai,Pending
