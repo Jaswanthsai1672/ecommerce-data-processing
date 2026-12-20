@@ -9,7 +9,7 @@ spark = (
 )
 
 # Read saved Silver Parquet data
-df = spark.read.parquet("data/silver/spark_silver_orders")
+df = spark.read.parquet("data/silver/k8s_spark_silver_orders")
 
 print("Silver Parquet Data:")
 df.show()

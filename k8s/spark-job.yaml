@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ecommerce-spark-job
+
+spec:
+  backoffLimit: 1
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: spark-processor
+          image: ecommerce-data-pipeline:spark-v1
+          imagePullPolicy: Never
+
+          workingDir: /app
+
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              python src/spark/process_orders.py
+              echo "Spark processing completed. Waiting for output copy."
+              sleep 3600
+
+          resources:
+            requests:
+              memory: "1Gi"
+            limits:
+              memory: "2Gi"
+
+          volumeMounts:
+            - name: orders-input
+              mountPath: /app/data/raw
+              readOnly: true
+
+            - name: silver-output
+              mountPath: /app/data/silver
+
+      volumes:
+        - name: orders-input
+          configMap:
+            name: orders-data
+
+        - name: silver-output
+          emptyDir: {}

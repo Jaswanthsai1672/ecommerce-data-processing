@@ -1,14 +1,10 @@
-
 import psycopg2
+from db_config import DB_CONFIG
+
+connection = None
 
 try:
-    connection = psycopg2.connect(
-        host="127.0.0.1",
-        port=5433,
-        database="ecommerce_db",
-        user="ecommerce_user",
-        password="EcomLocal_2026_Test"
-    )
+    connection = psycopg2.connect(**DB_CONFIG)
 
     print("PostgreSQL connection successful!")
 
@@ -19,9 +15,11 @@ try:
     print("Database version:", result[0])
 
     cursor.close()
-    connection.close()
-
-    print("Connection closed successfully!")
 
 except Exception as error:
     print("Database connection failed:", error)
+
+finally:
+    if connection:
+        connection.close()
+        print("Connection closed successfully!")

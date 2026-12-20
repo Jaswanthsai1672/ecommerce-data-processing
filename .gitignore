@@ -13,3 +13,6 @@ data/quarantine/*
 .venv-linux/
 
 !data/raw/orders.csv
+# Airflow local environment and runtime files
+.venv-airflow/
+airflow/
