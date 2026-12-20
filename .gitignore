@@ -14,5 +14,12 @@ data/quarantine/*
 
 !data/raw/orders.csv
 # Airflow local environment and runtime files
+
+# Airflow local environment
 .venv-airflow/
-airflow/
+
+# Airflow runtime files
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/webserver_config.py
+airflow/logs/

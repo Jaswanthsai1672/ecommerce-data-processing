@@ -1,8 +1,32 @@
+# Python environments
 venv/
 .venv/
-
-__pycache__/
-*.pyc
-.git/
-.env
 .venv-linux/
+.venv-airflow/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Git
+.git/
+
+# Environment and secrets
+.env
+.env.*
+
+# Airflow runtime
+airflow/airflow.cfg
+airflow/airflow.db
+airflow/webserver_config.py
+airflow/logs/
+
+# Generated data
+data/bronze/
+data/silver/
+data/gold/
+data/quarantine/
+
+# Temporary files
+*.log
+.DS_Store
