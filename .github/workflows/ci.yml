@@ -43,6 +43,23 @@ jobs:
 
       - name: Validate data pipeline
         run: python src/validation/validate_orders.py
+      - name: Set up Docker Buildx
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker image
-        run: docker build -t ecommerce-data-pipeline:ci .
+      - name: Login to Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            jaswantsaichalla/ecommerce-data-pipeline:latest
+            jaswantsaichalla/ecommerce-data-pipeline:${{ github.sha }}
