@@ -1,19 +1,18 @@
-
 # E-Commerce Data Processing Platform
 
-## Project Overview
+## 1. Project Overview
 
-The E-Commerce Data Processing Platform is an end-to-end data engineering project designed to extract, clean, transform, validate, and store e-commerce order data.
+The E-Commerce Data Processing Platform is an end-to-end Data Engineering project designed to extract, clean, transform, validate, and store e-commerce order data.
 
-The platform uses Python, SQL, PySpark, PostgreSQL, Docker, Kubernetes, Apache Airflow, and GitHub Actions to implement an automated data processing workflow.
+The platform uses Python, SQL, PySpark, PostgreSQL, Docker, Kubernetes, Apache Airflow, and GitHub Actions.
 
-The project follows a layered data architecture:
+It follows a layered data architecture:
 
 **Raw → Bronze → Silver → Gold**
 
-Invalid records are separated into a Quarantine layer.
+Invalid records are stored separately in the Quarantine layer.
 
-## Architecture
+## 2. Architecture
 
 ```text
                  E-Commerce Order Data
@@ -30,88 +29,108 @@ Invalid records are separated into a Quarantine layer.
                            v
                     Data Cleaning
                            |
-                           v
-                     Silver Layer
-                           |
-                 +---------+---------+
-                 |                   |
-                 v                   v
-               PySpark          PostgreSQL
-                 |                   |
-                 v                   v
-                     Gold Layer
-                           |
-                           v
-                    Business Reports
-                           |
-                           v
-                    Data Validation
+                  +--------+--------+
+                  |                 |
+                  v                 v
+              Silver Layer      Quarantine
+                  |
+          +-------+--------+
+          |                |
+          v                v
+       Python/SQL        PostgreSQL
+       Transformations   Loading
+          |
+          v
+       Gold Reports
+          |
+          v
+     Data Validation
 
-             Invalid Records → Quarantine
 
-       Apache Airflow → Workflow Orchestration
-       Docker         → Containerization
-       Kubernetes     → Spark Job Execution
-       GitHub Actions → CI Automation
+   Separate PySpark Processing:
+   Raw Orders → PySpark → Silver Parquet Output
+                       |
+                       v
+               Kubernetes Job
+
+   Apache Airflow → Workflow Orchestration
+   Docker         → Containerization
+   GitHub Actions → CI and Docker Image Publishing
 ```
 
-## Technologies Used
+## 3. Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| Python | Data extraction and processing |
-| SQL | Data querying and database operations |
+| Python | Data extraction, cleaning and processing |
+| SQL | Database operations and querying |
 | PySpark | Distributed data processing |
 | PostgreSQL | Relational data storage |
 | Docker | Application containerization |
-| Kubernetes | Spark job execution |
+| Docker Compose | Multi-container management |
+| Kubernetes | Spark Job execution |
 | Apache Airflow | Workflow orchestration |
-| GitHub Actions | Continuous Integration |
+| GitHub Actions | CI automation and Docker image publishing |
 | Git | Version control |
 
-## Data Processing Workflow
+## 4. Data Processing Workflow
 
-### 1. Raw Layer
-
+### Raw Layer
 - Stores incoming e-commerce order data in CSV format.
-- Acts as the initial source for the pipeline.
+- Acts as the initial source.
 
-### 2. Bronze Layer
-
+### Bronze Layer
 - Extracts raw order data using Python.
 - Adds metadata such as load timestamp and source filename.
 - Stores extracted records.
 
-### 3. Silver Layer
-
+### Silver Layer
 - Cleans and standardizes order records.
-- Handles missing and invalid values.
 - Removes duplicate orders.
-- Separates invalid records into the Quarantine layer.
+- Handles missing and invalid values.
+- Separates invalid records into Quarantine.
 
-### 4. Gold Layer
-
-Creates business reports such as:
-
+### Gold Layer
+Creates business reports:
 - City-wise sales report.
+- City-wise revenue report.
 - Product-wise revenue report.
 - Monthly revenue report.
 
-### 5. Data Validation
+### Quarantine Layer
+Stores invalid records separately for inspection and troubleshooting.
 
-- Checks total records.
-- Checks unique order IDs.
-- Compares Silver and Gold revenue.
-- Verifies pipeline output.
+## 5. Data Validation
 
-## Apache Airflow Workflow
+The validation process checks:
+- Total record count.
+- Unique order IDs.
+- Silver and Gold revenue consistency.
+- Pipeline output correctness.
 
-Apache Airflow is used to orchestrate the data processing pipeline.
+## 6. PostgreSQL Integration
 
-The DAG ID is `ecommerce_data_pipeline`.
+- PostgreSQL is used as the relational database.
+- Cleaned Silver records are loaded into the `silver_orders` table.
+- Python and psycopg2 provide database connectivity.
+- Environment variables are used for database configuration.
+- UPSERT operations use order IDs.
 
-The workflow contains these tasks:
+## 7. PySpark Processing
 
+- Uses PySpark for order data processing.
+- Removes duplicate records and performs data cleaning.
+- Calculates delivered-order revenue by city.
+- Writes processed data in Parquet format.
+- Supports execution through Kubernetes.
+
+## 8. Apache Airflow Workflow
+
+Apache Airflow orchestrates the data processing workflow.
+
+**DAG ID:** `ecommerce_data_pipeline`
+
+Tasks:
 1. Extract orders.
 2. Clean orders.
 3. Transform orders.
@@ -120,38 +139,27 @@ The workflow contains these tasks:
 
 Airflow manages task dependencies and execution.
 
-## PostgreSQL Integration
+## 9. Docker
 
-- Uses PostgreSQL as the relational database.
-- Loads cleaned Silver records into the `silver_orders` table.
-- Uses Python and psycopg2 for database connectivity.
-- Uses environment variables for database configuration.
-- Supports UPSERT operations using order IDs.
-
-## PySpark Processing
-
-- Uses PySpark for order data processing.
-- Generates city-wise delivered order reports.
-- Supports Spark execution through Kubernetes.
-
-## Docker
-
-- Uses Docker to package the Python application and dependencies.
+- Packages the Python application and dependencies.
 - Uses Docker Compose to manage application and Spark services.
-- Runs PostgreSQL separately in a Docker container.
+- Runs PostgreSQL in a separate Docker container.
 
-## Kubernetes
+## 10. Kubernetes
 
-- Uses a Kubernetes Job to execute Spark processing.
-- Uses a ConfigMap to provide input data.
-- Uses an EmptyDir volume for intermediate output.
+A Kubernetes Job executes the Spark processing application.
 
-## GitHub Actions CI
+- Job name: `ecommerce-spark-job`
+- Uses a Docker Hub image.
+- ConfigMap provides input order data.
+- HostPath volume is configured for Spark output.
+- CPU and memory requests and limits are configured.
 
-GitHub Actions automates the validation workflow.
+## 11. GitHub Actions CI/CD
 
-The CI pipeline performs:
+GitHub Actions automates the project validation workflow.
 
+The workflow performs:
 1. Source code checkout.
 2. Python environment setup.
 3. Dependency installation.
@@ -161,8 +169,11 @@ The CI pipeline performs:
 7. Gold report generation.
 8. Data validation.
 9. Docker image build.
+10. Docker image publishing to Docker Hub on pushes to the main branch.
 
-## Project Structure
+Kubernetes deployment is not automatically triggered by this workflow.
+
+## 12. Project Structure
 
 ```text
 ecommerce-data-processing-platform/
@@ -201,21 +212,23 @@ ecommerce-data-processing-platform/
 └── .gitignore
 ```
 
-## Validation Results
+## 13. Sample Validation Results
 
-The sample pipeline execution produced the following results:
-
-- Valid Silver records: 8
-- Unique order IDs: 8
-- Silver revenue: 9500.00
-- Gold revenue: 9500.00
-- Invalid records: 3
+| Validation | Result |
+|---|---:|
+| Valid Silver records | 8 |
+| Unique order IDs | 8 |
+| Invalid records | 3 |
+| Silver revenue | 9500.00 |
+| Gold revenue | 9500.00 |
 
 All validation checks passed successfully.
 
-## Running the Pipeline
+The Kubernetes Spark execution also processed the sample data and generated Parquet output.
 
-Activate the Python virtual environment:
+## 14. Running the Pipeline
+
+Activate the Linux virtual environment:
 
 ```bash
 source .venv-linux/bin/activate
@@ -239,17 +252,17 @@ Run validation separately:
 python src/validation/validate_orders.py
 ```
 
-## Project Objectives
+## 15. Project Objectives
 
-- Build an end-to-end data engineering pipeline.
-- Implement a layered data architecture.
-- Process data using Python, SQL, and PySpark.
+- Build an end-to-end Data Engineering pipeline.
+- Implement Raw, Bronze, Silver, Gold and Quarantine layers.
+- Process data using Python, SQL and PySpark.
 - Integrate PostgreSQL for structured data storage.
 - Orchestrate workflows using Apache Airflow.
 - Containerize applications using Docker.
-- Execute Spark jobs using Kubernetes.
-- Automate validation using GitHub Actions.
+- Execute Spark Jobs using Kubernetes.
+- Automate validation and Docker image publishing using GitHub Actions.
 
-## Project Focus
+## 16. Project Focus
 
-**End-to-End Data Engineering | Data Processing | Workflow Orchestration | Containerization | CI Automation**
+**End-to-End Data Engineering | ETL | PySpark | SQL | PostgreSQL | Apache Airflow | Docker | Kubernetes | CI/CD**
